@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Ball Menu Clone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Titan+One&display=swap" rel="stylesheet">
+    <style>
+        /* --- ОСНОВНЫЕ НАСТРОЙКИ --- */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Titan One', cursive;
+            background: linear-gradient(to bottom, #a1eeff 0%, #c4f5ff 100%);
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* --- ФОН (Земля и холмы) --- */
+        .background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .hill {
+            position: absolute;
+            bottom: 0;
+            background: #7bd629;
+            border-top: 5px solid #6ac21c;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .hill-1 { width: 120%; height: 40%; left: -10%; z-index: 1; bottom: -50px; }
+        .hill-2 { width: 80%; height: 50%; right: -20%; z-index: 0; background: #96e053; }
+        
+        /* Мельница */
+        .windmill {
+            position: absolute;
+            right: 15%;
+            bottom: 35%;
+            width: 10px;
+            height: 100px;
+            background: #8B4513;
+            z-index: 0;
+        }
+        .windmill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 120px;
+            height: 10px;
+            background: #A0522D;
+            transform: translate(-50%, -50%);
+            animation: spin 5s linear infinite;
+        }
+        .windmill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 10px;
+            height: 120px;
+            background: #A0522D;
+            transform: translate(-50%, -50%);
+            animation: spin 5s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        /* --- ГЛАВНОЕ МЕНЮ --- */
+        #main-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            position: relative;
+            transition: transform 0.5s ease;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 80px;
+            color: #d9382d;
+            text-shadow: 
+                -3px -3px 0 #fff,  
+                3px -3px 0 #fff,
+                -3px 3px 0 #fff,
+                3px 3px 0 #fff, 
+                0px 8px 0 rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .play-btn-container {
+            position: relative;
+            z-index: 20;
+        }
+
+        .play-btn {
+            width: 100px;
+            height: 100px;
+            background: #d9382d;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #9e2a22;
+            transition: transform 0.1s;
+        }
+
+        .play-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #9e2a22;
+        }
+
+        .play-icon {
+            width: 0; 
+            height: 0; 
+            border-top: 20px solid transparent;
+            border-bottom: 20px solid transparent;
+            border-left: 35px solid white;
+            margin-left: 10px;
+        }
+
+
+        /* --- МАЛЕНЬКИЕ КНОПКИ (Настройки, Соцсети) --- */
+        .side-buttons {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-sizing: border-box;
+        }
+
+        .small-btn {
+            width: 50px;
+            height: 50px;
+            background: #3498db; /* Синий цвет */
+            border-radius: 50%;
+            border: 3px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #217dbb;
+            transition: transform 0.1s;
+            color: white;
+            font-size: 24px;
+        }
+
+        .small-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #217dbb;
+        }
+
+        /* --- КРАСНЫЙ ШАР (ПЕРСОНАЖ) --- */
+        .red-ball-char {
+            position: absolute;
+            left: 10%;
+            bottom: 25%; /* Стоит на холме */
+            width: 60px;
+            height: 60px;
+            background: #d9382d;
+            border-radius: 50%;
+            border: 3px solid #6b1d19;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.2);
+            animation: bounce 2s infinite;
+            z-index: 5;
+        }
+
+        .eyes {
+            position: absolute;
+            top: 15px;
+            left: 12px;
+            display: flex;
+            gap: 8px;
+        }
+        .eye {
+            width: 14px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            border: 1px solid #000;
+        }
+        .pupil {
+            width: 5px;
+            height: 5px;
+            background: black;
+            border-radius: 50%;
+            position: absolute;
+            top: 8px;
+            right: 3px;
+        }
+        .eyebrow {
+            position: absolute;
+            top: -5px;
+            width: 16px;
+            height: 4px;
+            background: black;
+            transform: rotate(15deg);
+        }
+        .eye:last-child .eyebrow { transform: rotate(-15deg); }
+        
+        .mouth {
+            position: absolute;
+            bottom: 12px;
+            left: 22px;
+            width: 12px;
+            height: 6px;
+            border-bottom: 3px solid black;
+            border-radius: 0 0 10px 10px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            50% { transform: translateY(-10px) scale(1.05, 0.95); }
+        }
+
+        /* --- ЭКРАН ВЫБОРА УРОВНЕЙ --- */
+        #level-select {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4); /* Затемнение фона */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 50;
+            backdrop-filter: blur(2px);
+        }
+
+        #level-select.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .levels-container {
+            background: #a1eeff;
+            border: 5px solid #fff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 0 rgba(0,0,0,0.2);
+            text-align: center;
+            width: 80%;
+            max-width: 500px;
+        }
+
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+
+        .level-btn {
+            width: 50px;
+            height: 50px;
+            background: #ffd700;
+            border-radius: 10px;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #d35400;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #cfa002;
+            transition: 0.1s;
+        }
+
+        .level-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0;
+        }
+        
+        .level-btn.locked {
+            background: #bdc3c7;
+            color: #7f8c8d;
+            box-shadow: 0 4px 0 #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            font-family: 'Titan One', cursive;
+            font-size: 18px;
+            border-radius: 20px;
+            border: 3px solid white;
+            box-shadow: 0 4px 0 #c0392b;
+            cursor: pointer;
+        }
+        .close-btn:active { transform: translateY(4px); box-shadow: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="background">
+        <div class="windmill"></div>
+        <div class="hill hill-2"></div>
+        <div class="hill hill-1"></div>
+    </div>
+
+    <div class="red-ball-char">
+        <div class="eyes">
+            <div class="eye"><div class="pupil"></div><div class="eyebrow"></div></div>
+            <div class="eye"><div class="pupil"></div><div class="eyebrow"></div></div>
+        </div>
+        <div class="mouth"></div>
+    </div>
+
+    <div id="main-menu">
+        <div class="logo">Red Ball 4</div>
+        
+        <div class="play-btn-container">
+            <div class="play-btn" onclick="openLevelSelect()">
+                <div class="play-icon"></div>
+            </div>
+        </div>
+
+        <div class="side-buttons">
+            <div class="small-btn">⚙️</div> <div class="small-btn">🐦</div> </div>
+    </div>
+
+    <div id="level-select">
+        <div class="levels-container">
+            <h2>Select Level</h2>
+            <div class="levels-grid">
+                <div class="level-btn">1</div>
+                <div class="level-btn locked">2</div>
+                <div class="level-btn locked">3</div>
+                <div class="level-btn locked">4</div>
+                <div class="level-btn locked">5</div>
+                <div class="level-btn locked">6</div>
+                <div class="level-btn locked">7</div>
+                <div class="level-btn locked">8</div>
+                <div class="level-btn locked">9</div>
+                <div class="level-btn locked">10</div>
+                <div class="level-btn locked">11</div>
+                <div class="level-btn locked">12</div>
+                <div class="level-btn locked">13</div>
+                <div class="level-btn locked">14</div>
+                <div class="level-btn locked">15</div>
+            </div>
+            <button class="close-btn" onclick="closeLevelSelect()">Back</button>
+        </div>
+    </div>
+
+    <script>
+        // Простая логика переключения экранов
+        const levelSelectScreen = document.getElementById('level-select');
+        const mainMenu = document.getElementById('main-menu');
+        const redBall = document.querySelector('.red-ball-char');
+
+        function openLevelSelect() {
+            levelSelectScreen.classList.add('active');
+            // Немного сдвигаем меню и шар назад для эффекта глубины
+            mainMenu.style.transform = "scale(0.9)";
+            redBall.style.transform = "scale(0.9)";
+        }
+
+
+        function closeLevelSelect() {
+            levelSelectScreen.classList.remove('active');
+            mainMenu.style.transform = "scale(1)";
+            redBall.style.transform = "scale(1)"; 
+            // Возвращаем анимацию прыжка через небольшую задержку, чтобы не сбить CSS transform
+            setTimeout(() => {
+                redBall.style.transform = ""; 
+            }, 300);
+        }
+    </script>
+
+</body>
+</html>
